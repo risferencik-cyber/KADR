@@ -1,0 +1,95 @@
+name: Build unsigned iOS IPA
+
+# Sestaví nepodepsaný IPA na macOS runneru GitHubu.
+# Stažený artefakt můžeš vložit do iLoaderu (Import IPA), který ho podepíše tvým Apple ID.
+# Workflow je připravený k použití, ale v prostředí Freecode Cloud nešel spustit (chybí macOS/Xcode).
+
+on:
+  workflow_dispatch:
+  # spustí se i sám po nahrání souboru workflow
+  push:
+    paths:
+      - '.github/workflows/ios-unsigned.yml'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add Capacitor iOS project (Swift Package Manager)
+        run: npx cap add ios --packagemanager SPM
+
+      - name: Sync web assets and native plugins
+        run: npx cap sync ios
+
+      - name: Add iOS usage descriptions
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          set_key() {
+            /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PLIST" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Set :$1 $2" "$PLIST"
+          }
+          set_key NSCameraUsageDescription "Kadr potřebuje fotoaparát, abys mohl pořídit novou fotku k úpravě."
+          set_key NSPhotoLibraryUsageDescription "Kadr potřebuje přístup k fotkám, abys mohl vybrat snímek k úpravě."
+          set_key NSPhotoLibraryAddUsageDescription "Kadr ukládá upravené fotky do tvé knihovny fotek."
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$PLIST"
+
+      - name: Set app icon and launch screen
+        run: |
+          ICON="public/icons/icon-maskable-512.png"
+          ASSETS="ios/App/App/Assets.xcassets"
+          for f in "$ASSETS"/AppIcon.appiconset/*.png; do
+            sips -z 1024 1024 "$ICON" --out "$f"
+          done
+          for f in "$ASSETS"/Splash.imageset/*.png; do
+            sips -z 640 640 "$ICON" --out "$f"
+            sips --padToHeightWidth 2732 2732 --padColor 0C0C10 "$f" --out "$f"
+          done
+
+      - name: Build unsigned archive
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Kadr.xcarchive" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package Payload into unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/Kadr.xcarchive/Products/Applications/App.app"
+          test -d "$APP_PATH" || { echo "App.app nebyl nalezen"; ls -R "$RUNNER_TEMP/Kadr.xcarchive/Products" || true; exit 1; }
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/App.app"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$RUNNER_TEMP/Kadr-unsigned.ipa" Payload
+          ls -lh "$RUNNER_TEMP/Kadr-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kadr-unsigned-ipa
+          path: ${{ runner.temp }}/Kadr-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
