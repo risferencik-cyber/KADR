@@ -1,0 +1,23 @@
+{
+  "name": "kadr-photo-editor",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kadr — filmový fotoeditor pro iPhone. PWA + volitelný Capacitor obal pro IPA.",
+  "scripts": {
+    "serve": "npx serve public",
+    "test:engine": "node scripts/test-engine.mjs",
+    "ios:add": "cap add ios --packagemanager SPM",
+    "ios:sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/camera": "^8.1.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
