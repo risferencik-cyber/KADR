@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#27253b"/>
+      <stop offset=".5" stop-color="#111119"/>
+      <stop offset="1" stop-color="#1d1420"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".68" cy=".42" r=".55">
+      <stop offset="0" stop-color="#ffe1a8"/>
+      <stop offset=".28" stop-color="#ffad5e"/>
+      <stop offset=".62" stop-color="#ff7a6e" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#7a5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="film" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d2c58"/>
+      <stop offset=".5" stop-color="#8d5c8d"/>
+      <stop offset="1" stop-color="#ffb45c"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2dc"/>
+      <stop offset="1" stop-color="#ffb45c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <circle cx="336" cy="212" r="190" fill="url(#sun)"/>
+  <g transform="rotate(-7 256 256)">
+    <rect x="106" y="140" width="300" height="246" rx="36" fill="#0b0b10" stroke="url(#frame)" stroke-width="14"/>
+    <rect x="134" y="168" width="244" height="176" rx="20" fill="url(#film)"/>
+    <circle cx="320" cy="226" r="30" fill="#ffe0a6"/>
+    <path d="M134 300 C176 258 206 274 236 292 C270 266 306 286 378 264 L378 344 L134 344 Z" fill="#17172d" opacity=".92"/>
+    <path d="M134 322 C190 302 250 320 300 312 C334 306 358 312 378 318 L378 344 L134 344 Z" fill="#0a0b17"/>
+    <g fill="#ffb45c">
+      <rect x="146" y="129" width="16" height="12" rx="3"/><rect x="174" y="129" width="16" height="12" rx="3"/><rect x="202" y="129" width="16" height="12" rx="3"/><rect x="230" y="129" width="16" height="12" rx="3"/><rect x="258" y="129" width="16" height="12" rx="3"/><rect x="286" y="129" width="16" height="12" rx="3"/><rect x="314" y="129" width="16" height="12" rx="3"/><rect x="342" y="129" width="16" height="12" rx="3"/>
+      <rect x="146" y="385" width="16" height="12" rx="3"/><rect x="174" y="385" width="16" height="12" rx="3"/><rect x="202" y="385" width="16" height="12" rx="3"/><rect x="230" y="385" width="16" height="12" rx="3"/><rect x="258" y="385" width="16" height="12" rx="3"/><rect x="286" y="385" width="16" height="12" rx="3"/><rect x="314" y="385" width="16" height="12" rx="3"/><rect x="342" y="385" width="16" height="12" rx="3"/>
+    </g>
+  </g>
+</svg>
